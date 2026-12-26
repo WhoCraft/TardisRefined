@@ -3,6 +3,9 @@
 ![TARDIS Refined](https://wiki.tardisrefined.net/TARDIS-Refined-Wiki/tardis_refined_v2_1.png)
 
 #### Additions
+- Added a coordinate lock control which prevents changing the target position while enabled. Note that this control will be missing from addon consoles until they add it manually.
+
+#### Bug Fix
 
 - Added tab support to the ARS GUI. Each root node gets its own tab.
 - Added keyboard navigation support to the ARS GUI. Use Tab to cycle through tabs.
