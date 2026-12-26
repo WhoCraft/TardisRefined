@@ -19,6 +19,7 @@
 - Pressing E will now close Monitor, ARS, and Astral Manipulator GUIs.
 - Improved keyboard navigation support for the Monitor and Astral Manipulator GUIs.
 - The TARDIS item will now read the `setup_data` tag on the item, if it exists, and pass it on to the created TARDIS.
+- Now displays a message when the player tries to break the console manually inside the TARDIS telling them to use the console configurator.
 
 #### Bug Fixes
 
