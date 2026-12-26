@@ -26,6 +26,9 @@
 
 #### Bug Fixes
 
+- Restored Create Display Link support for Create 0.5.1 (e.g. Create Fabric 0.5.1-j); Create 6 is still supported.
+- Fixed the Pathfinder shell not being walkable-through: its collision/teleport box now sits at its doors (the back of
+  the block), and its Immersive Portals portals match the doorway.
 - Fix distance not recalculated when loading a waypoint or using fast return.
 - Fix mid-flight flight distance recalculation always using the takeoff position instead of the actual location in the journey.
 - Fix crash when creating a TARDIS on a ship.

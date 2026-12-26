@@ -34,6 +34,7 @@ import whocraft.tardis_refined.common.tardis.themes.ShellTheme;
 import whocraft.tardis_refined.compat.ModCompatChecker;
 import whocraft.tardis_refined.compat.portals.ImmersivePortals;
 import whocraft.tardis_refined.compat.valkyrienskies.VSHelper;
+import whocraft.tardis_refined.registry.RegistrySupplier;
 import whocraft.tardis_refined.registry.TRUpgrades;
 
 import java.util.Optional;
@@ -41,9 +42,26 @@ import java.util.Optional;
 public class GlobalShellBlock extends ShellBaseBlock {
 
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
-    //The collision box for the briefcase shell
-    //overrides the default collision shape from ShellBaseBlock.java
+
     protected static final VoxelShape BRIEFCASE_COLLISION_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+
+    protected static final VoxelShape PATHFINDER_NORTH = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 32.0D, 2.0D);
+    protected static final VoxelShape PATHFINDER_SOUTH = Block.box(0.0D, 0.0D, 14.0D, 16.0D, 32.0D, 16.0D);
+    protected static final VoxelShape PATHFINDER_EAST = Block.box(14.0D, 0.0D, 0.0D, 16.0D, 32.0D, 16.0D);
+    protected static final VoxelShape PATHFINDER_WEST = Block.box(0.0D, 0.0D, 0.0D, 2.0D, 32.0D, 16.0D);
+
+    private static VoxelShape pathfinderShape(BlockState blockState) {
+        return switch (blockState.getValue(FACING)) {
+            case SOUTH -> PATHFINDER_SOUTH;
+            case EAST -> PATHFINDER_EAST;
+            case WEST -> PATHFINDER_WEST;
+            default -> PATHFINDER_NORTH;
+        };
+    }
+
+    private static boolean isTheme(GlobalShellBlockEntity shellBlockEntity, RegistrySupplier<ShellTheme> theme) {
+        return theme.getId().equals(shellBlockEntity.theme());
+    }
 
     public GlobalShellBlock(Properties properties) {
         super(properties);
@@ -103,6 +121,11 @@ public class GlobalShellBlock extends ShellBaseBlock {
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         if (blockGetter.getBlockEntity(blockPos) instanceof GlobalShellBlockEntity shellBlockEntity) {
+
+            if(ModCompatChecker.immersivePortals() && ImmersivePortals.isTeleportingPortalPresent(shellBlockEntity.getTardisId())){
+                return Shapes.empty();
+            }
+
             //noinspection ConstantValue IntelliJ got confused by this for some reason...
             if (
                     !TRConfig.COMMON.IP_VS_COLLISION.get() &&
@@ -111,8 +134,10 @@ public class GlobalShellBlock extends ShellBaseBlock {
             ) {
                 return Shapes.empty();
             }
-            if (shellBlockEntity.theme() == ShellTheme.BRIEFCASE.getId())
+            if (isTheme(shellBlockEntity, ShellTheme.BRIEFCASE))
                 return BRIEFCASE_COLLISION_SHAPE;
+            if (isTheme(shellBlockEntity, ShellTheme.PATHFINDER))
+                return pathfinderShape(blockState);
         }
         return super.getCollisionShape(blockState, blockGetter, blockPos, collisionContext);
     }
@@ -120,8 +145,10 @@ public class GlobalShellBlock extends ShellBaseBlock {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         if (blockGetter.getBlockEntity(blockPos) instanceof GlobalShellBlockEntity shellBlockEntity) {
-            if (shellBlockEntity.theme() == ShellTheme.BRIEFCASE.getId())
+            if (isTheme(shellBlockEntity, ShellTheme.BRIEFCASE))
                 return BRIEFCASE_COLLISION_SHAPE;
+            if (isTheme(shellBlockEntity, ShellTheme.PATHFINDER))
+                return pathfinderShape(blockState);
         }
         return super.getShape(blockState, blockGetter, blockPos, collisionContext);
     }
