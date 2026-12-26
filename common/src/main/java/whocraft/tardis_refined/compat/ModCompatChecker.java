@@ -17,6 +17,23 @@ public class ModCompatChecker {
         return Platform.isModLoaded("create");
     }
 
+    public static boolean createModern() {
+        return create() && classExists("com.simibubi.create.api.behaviour.display.DisplaySource");
+    }
+
+    public static boolean createLegacy() {
+        return create() && !createModern() && classExists("com.simibubi.create.content.redstone.displayLink.AllDisplayBehaviours");
+    }
+
+    private static boolean classExists(String name) {
+        try {
+            Class.forName(name, false, ModCompatChecker.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
     public static boolean valkyrienSkies() {
         return Platform.isModLoaded("valkyrienskies");
     }

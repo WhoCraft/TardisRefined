@@ -9,19 +9,19 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import whocraft.tardis_refined.client.TRParticles;
 import whocraft.tardis_refined.common.VortexRegistry;
-import whocraft.tardis_refined.common.soundscape.hum.TardisHums;
 import whocraft.tardis_refined.common.network.TardisNetwork;
 import whocraft.tardis_refined.common.network.messages.sync.S2CSyncConsolePatterns;
 import whocraft.tardis_refined.common.network.messages.sync.S2CSyncDesktops;
 import whocraft.tardis_refined.common.network.messages.sync.S2CSyncHums;
 import whocraft.tardis_refined.common.network.messages.sync.S2CSyncShellPatterns;
+import whocraft.tardis_refined.common.soundscape.hum.TardisHums;
 import whocraft.tardis_refined.common.tardis.TardisDesktops;
 import whocraft.tardis_refined.common.tardis.themes.ConsoleTheme;
 import whocraft.tardis_refined.common.tardis.themes.ShellTheme;
 import whocraft.tardis_refined.common.world.ChunkGenerators;
 import whocraft.tardis_refined.common.world.Features;
 import whocraft.tardis_refined.compat.ModCompatChecker;
-import whocraft.tardis_refined.compat.create.CreateIntergrationsInit;
+import whocraft.tardis_refined.compat.create.CreateCompat;
 import whocraft.tardis_refined.patterns.ConsolePatterns;
 import whocraft.tardis_refined.patterns.ShellPatterns;
 import whocraft.tardis_refined.registry.*;
@@ -76,7 +76,7 @@ public class TardisRefined {
         //registerFallbackEntries();
 
         if (ModCompatChecker.create()) {
-            CreateIntergrationsInit.init();
+            CreateCompat.init();
         }
     }
 

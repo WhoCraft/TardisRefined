@@ -15,6 +15,9 @@
 
 #### Bug Fixes
 
+- Restored Create Display Link support for Create 0.5.1 (e.g. Create Fabric 0.5.1-j); Create 6 is still supported.
+- Fixed the Pathfinder shell not being walkable-through: its collision/teleport box now sits at its doors (the back of
+  the block), and its Immersive Portals portals match the doorway.
 - Fixed the Astral Manipulator GUI not opening when the player is holding an item.
 - Fixed points and XP text in the ARS GUI not being translatable.
 - Fixed the mod name being drawn in the wrong position in the ARS GUI.

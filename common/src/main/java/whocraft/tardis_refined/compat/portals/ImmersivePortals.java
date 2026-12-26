@@ -44,13 +44,7 @@ import whocraft.tardis_refined.compat.valkyrienskies.VSHelper;
 import whocraft.tardis_refined.registry.RegistrySupplier;
 import whocraft.tardis_refined.registry.TRDimensionTypes;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 
 import static whocraft.tardis_refined.registry.TREntityRegistry.ENTITY_TYPES;
@@ -280,8 +274,8 @@ public class ImmersivePortals {
         registerThemeOffset(ShellTheme.CASTLE.get(), PortalPart.INTERIOR, new Vec3(0, 0, 1.12), new Vec2(1, 2));
 
         // Done
-        registerThemeOffset(ShellTheme.PATHFINDER.get(), PortalPart.SHELL, new Vec3(0, 0, 0.3025), new Vec2(1.50f, 2.9875f));
-        registerThemeOffset(ShellTheme.PATHFINDER.get(), PortalPart.INTERIOR, new Vec3(0, 0, 1.38), new Vec2(1.50f, 2.9875f));
+          registerThemeOffset(ShellTheme.PATHFINDER.get(), PortalPart.SHELL, new Vec3(0, 0.0625, 0.245), new Vec2(1.375f, 2.125f));
+          registerThemeOffset(ShellTheme.PATHFINDER.get(), PortalPart.INTERIOR, new Vec3(0, 0.0625, 1.38), new Vec2(1.375f, 2.125f));
 
         // Done
         registerThemeOffset(ShellTheme.BRIEFCASE.get(), PortalPart.SHELL, new Vec3(0, 1.0, 0), new Vec2(1, 1));

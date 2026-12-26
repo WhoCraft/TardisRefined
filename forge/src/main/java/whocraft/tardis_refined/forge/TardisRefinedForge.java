@@ -1,6 +1,5 @@
 package whocraft.tardis_refined.forge;
 
-import net.minecraft.Util;
 import net.minecraft.data.DataGenerator;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
@@ -16,12 +15,10 @@ import whocraft.tardis_refined.common.crafting.astral_manipulator.ManipulatorRec
 import whocraft.tardis_refined.common.data.*;
 import whocraft.tardis_refined.common.util.Platform;
 import whocraft.tardis_refined.compat.ModCompatChecker;
-import whocraft.tardis_refined.compat.create.CreateIntergrationsInit;
+import whocraft.tardis_refined.compat.create.CreateCompat;
 import whocraft.tardis_refined.compat.portals.ImmersivePortals;
 import whocraft.tardis_refined.compat.portals.neoforge.PortalsCompatForge;
 import whocraft.tardis_refined.compat.trinkets.CuriosUtil;
-
-import java.util.concurrent.CompletableFuture;
 
 @Mod(TardisRefined.MODID)
 public class TardisRefinedForge {
@@ -54,7 +51,7 @@ public class TardisRefinedForge {
             ImmersivePortals.postInit();
         }
         if (ModCompatChecker.create()) {
-            CreateIntergrationsInit.initAssignments();
+            CreateCompat.initAssignments();
         }
     }
 
