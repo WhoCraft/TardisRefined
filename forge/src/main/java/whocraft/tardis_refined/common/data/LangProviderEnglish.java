@@ -132,6 +132,7 @@ public class LangProviderEnglish extends LanguageProvider {
         add(TRItemRegistry.ZEITON_NUGGET.get(), "Zeiton Nugget");
         add(TRItemRegistry.MALLET.get(), "Mallet");
         add(TRItemRegistry.TEST_TUBE.get(), "Test Tube");
+        add(TRItemRegistry.TEST_TUBE.get().getDimensionDescriptionId(), "%s Sample");
         add(TRItemRegistry.TARDIS.get(), "Grown TARDIS");
 
         /*Damage Sources*/
@@ -174,6 +175,7 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.NO_FLIGHT_TRANSITIVE, "Cannot change handbrake state whilst in transitive flight");
         add(ModMessages.HANDBRAKE_WARNING, "Ship is in flight. Left click the handbrake to engage");
         add(ModMessages.CONSOLE_NOT_IN_FLIGHT, "Cannot change consoles whilst in flight");
+        add(ModMessages.CONSOLE_USE_CONFIGURATOR_TO_BREAK, "Use the console configurator to break the console");
         add(ModMessages.NO_END_DRAGON_PREVENTS, "A dragon prevents you from progressing to The End");
         add(ModMessages.TARDIS_IS_ON_THE_WAY, "TARDIS has been summoned and is on the way");
         add(ModMessages.LANDING_PAD_NOT_UNLOCKED, errorPrefix +"Specified TARDIS rejected landing pad signal");
@@ -237,6 +239,10 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.UI_MONITOR_UPLOAD_WAYPOINTS, "WAYPOINT NAVIGATION");
         add(ModMessages.UI_MONITOR_UPLOAD_COORDS, "COORD NAVIGATION");
         add(ModMessages.UI_MONITOR_SELECT_HUM, "SOUNDSCAPE");
+        add(ModMessages.UI_MONITOR_SETTINGS, "SYSTEM SETTINGS");
+        add(ModMessages.UI_MONITOR_SETTINGS_ON, "Currently enabled, click to disable");
+        add(ModMessages.UI_MONITOR_SETTINGS_OFF, "Currently disabled, click to enable");
+        add(ModMessages.UI_MONITOR_SETTINGS_UNAVAILABLE_ARS, "Currently unavailable, check the ARS tree for details");
         add(ModMessages.UI_MONITOR_GPS, "GPS");
         add(ModMessages.UI_MONITOR_VORTEX, "VORTEX");
         add(ModMessages.UI_MONITOR_DESTINATION, "Destination");
@@ -258,6 +264,8 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.UI_MONITOR_WAYPOINT_NAME, "Waypoint Name:");
         add(ModMessages.UI_UPGRADES, "Tardis Upgrades");
         add(ModMessages.UI_UPGRADES_BUY, "Purchase upgrade?");
+        add(ModMessages.UI_UPGRADES_POINTS, "Points: %s");
+        add(ModMessages.UI_UPGRADES_XP, "XP: %s");
         add(ModMessages.UI_NO_INSTALLED_SUBSYSTEMS, "No available sub-systems");
         add(ModMessages.UI_WAYPOINT_NAME_PLACEHOLDER, "Waypoint name");
         add(ModMessages.UI_WAYPOINT_NEW_WAYPOINT, "New Waypoint");
@@ -334,6 +342,10 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.CONFIG_IP_TELEPORTATION_VS, "Immersive Portals Teleportation Mode on Valkyrien Skies ships");
         add(ModMessages.CONFIG_CONTROL_NAMES, "Render control names?");
         add(ModMessages.CONFIG_BANNED_DIMENSIONS, "Banned Dimensions");
+        add(ModMessages.CONFIG_DISTANCE_CALCULATION, "Distance Calculation");
+        add(ModMessages.CONFIG_DISTANCE_RANDOMNESS, "Distance Randomness");
+        add(ModMessages.CONFIG_DISTANCE_SPEED_FACTOR, "Speed Factor");
+        add(ModMessages.CONFIG_DISTANCE_XP_FACTOR, "XP Factor");
         add(ModMessages.CONFIG_IDLE_CONSOLE_ANIMS, "Play idle console animations");
         add(ModMessages.CONFIG_RENDER_VORTEX_IN_DOOR, "Render Vortex within interior door");
         add(ModMessages.CONFIG_CUSTOM_SHADERS, "Use Custom Shaders");
