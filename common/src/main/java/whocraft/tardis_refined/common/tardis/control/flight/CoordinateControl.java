@@ -43,6 +43,7 @@ public class CoordinateControl extends whocraft.tardis_refined.common.tardis.con
 
     private boolean changeCoord(TardisLevelOperator operator, ConsoleTheme theme, ControlEntity controlEntity, Player player, boolean addValue) {
         if (!operator.getLevel().isClientSide()) {
+            if (failIfLocked(operator, player)) { return false;}
             TardisPilotingManager pilotManager = operator.getPilotingManager();
 
             int increment = pilotManager.getCordIncrement();
@@ -65,10 +66,6 @@ public class CoordinateControl extends whocraft.tardis_refined.common.tardis.con
             if (pilotManager.getTargetLocation().getLevel().isInWorldBounds(potentialPos)) {
 
                 pilotManager.setTargetPosition(potentialPos); //Only update target position if it is within both vertical and horizontal bounds.
-
-                if (pilotManager.isInFlight()) {
-                    operator.getPilotingManager().recalculateFlightDistance();
-                }
 
                 PlayerUtil.sendMessage(player, Component.translatable(pilotManager.getTargetLocation().getPosition().toShortString()), true);
                 return true;

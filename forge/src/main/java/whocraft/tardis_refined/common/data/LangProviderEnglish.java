@@ -159,6 +159,7 @@ public class LangProviderEnglish extends LanguageProvider {
         addControl(TRControlRegistry.FUEL.get(), "Fuel");
         addControl(TRControlRegistry.READOUT.get(), "GPS");
         addControl(TRControlRegistry.EXTERIOR_DISPLAY.get(), "Exterior Display");
+        addControl(TRControlRegistry.TARGET_LOCK.get(), "Coordinate Lock");
 
 
         String errorPrefix =  ChatFormatting.BOLD +  ChatFormatting.RED.toString() + "[ERROR] " + ChatFormatting.RESET;
@@ -174,6 +175,7 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.NO_FLIGHT_TRANSITIVE, "Cannot change handbrake state whilst in transitive flight");
         add(ModMessages.HANDBRAKE_WARNING, "Ship is in flight. Left click the handbrake to engage");
         add(ModMessages.CONSOLE_NOT_IN_FLIGHT, "Cannot change consoles whilst in flight");
+        add(ModMessages.CONSOLE_USE_CONFIGURATOR_TO_BREAK, "Use the console configurator to break the console");
         add(ModMessages.NO_END_DRAGON_PREVENTS, "A dragon prevents you from progressing to The End");
         add(ModMessages.TARDIS_IS_ON_THE_WAY, "TARDIS has been summoned and is on the way");
         add(ModMessages.LANDING_PAD_NOT_UNLOCKED, errorPrefix +"Specified TARDIS rejected landing pad signal");
@@ -193,6 +195,9 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.DESTINATION, "DESTINATION");
         add(ModMessages.DOOR_LOCKED, "Door locked");
         add(ModMessages.DOOR_UNLOCKED, "Door unlocked");
+        add(ModMessages.TARGET_LOCKED, "Coordinates locked");
+        add(ModMessages.TARGET_UNLOCKED, "Coordinates unlocked");
+        add(ModMessages.LOCKED_CANNOT_USE, "Cannot use whilst coordinates are locked");
         add(ModMessages.RECOVERY_PROGRESS, "Recovery Progress: %s");
         add(ModMessages.SUBMIT, "Submit");
         add(ModMessages.VILLAGER_CAN_FLY, "Pilot?");
@@ -234,6 +239,10 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.UI_MONITOR_UPLOAD_WAYPOINTS, "WAYPOINT NAVIGATION");
         add(ModMessages.UI_MONITOR_UPLOAD_COORDS, "COORD NAVIGATION");
         add(ModMessages.UI_MONITOR_SELECT_HUM, "SOUNDSCAPE");
+        add(ModMessages.UI_MONITOR_SETTINGS, "SYSTEM SETTINGS");
+        add(ModMessages.UI_MONITOR_SETTINGS_ON, "Currently enabled, click to disable");
+        add(ModMessages.UI_MONITOR_SETTINGS_OFF, "Currently disabled, click to enable");
+        add(ModMessages.UI_MONITOR_SETTINGS_UNAVAILABLE_ARS, "Currently unavailable, check the ARS tree for details");
         add(ModMessages.UI_MONITOR_GPS, "GPS");
         add(ModMessages.UI_MONITOR_VORTEX, "VORTEX");
         add(ModMessages.UI_MONITOR_DESTINATION, "Destination");
@@ -333,6 +342,10 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.CONFIG_IP_TELEPORTATION_VS, "Immersive Portals Teleportation Mode on Valkyrien Skies ships");
         add(ModMessages.CONFIG_CONTROL_NAMES, "Render control names?");
         add(ModMessages.CONFIG_BANNED_DIMENSIONS, "Banned Dimensions");
+        add(ModMessages.CONFIG_DISTANCE_CALCULATION, "Distance Calculation");
+        add(ModMessages.CONFIG_DISTANCE_RANDOMNESS, "Distance Randomness");
+        add(ModMessages.CONFIG_DISTANCE_SPEED_FACTOR, "Speed Factor");
+        add(ModMessages.CONFIG_DISTANCE_XP_FACTOR, "XP Factor");
         add(ModMessages.CONFIG_IDLE_CONSOLE_ANIMS, "Play idle console animations");
         add(ModMessages.CONFIG_RENDER_VORTEX_IN_DOOR, "Render Vortex within interior door");
         add(ModMessages.CONFIG_CUSTOM_SHADERS, "Use Custom Shaders");

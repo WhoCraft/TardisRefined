@@ -64,6 +64,8 @@ public class DimensionalControl extends Control {
     private boolean changeDim(TardisLevelOperator operator, ConsoleTheme theme, ControlEntity controlEntity, Player player, boolean forward) {
         if (!operator.getLevel().isClientSide()) {
 
+            if (failIfLocked(operator, player)) { return false;}
+
             TardisPilotingManager pilotManager = operator.getPilotingManager();
             UpgradeHandler upgradeHandler = operator.getUpgradeHandler();
 
@@ -88,9 +90,6 @@ public class DimensionalControl extends Control {
 
             PlayerUtil.sendMessage(player, Component.translatable(ModMessages.CONTROL_DIMENSION_SELECTED, MiscHelper.getTranslatableDimensionName(pilotManager.getTargetLocation().getDimensionKey())), true);
 
-            if (pilotManager.isInFlight()) {
-                operator.getPilotingManager().recalculateFlightDistance();
-            }
             return true;
         }
         return false;
