@@ -123,11 +123,9 @@ public class GlobalDoorBlock extends InternalDoorBlock {
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
-        //noinspection ConstantValue IntelliJ got confused by this for some reason...
         if (
-                !TRConfig.COMMON.IP_VS_COLLISION.get() && blockEntity != null && blockEntity.getLevel() != null &&
-                ModCompatChecker.immersivePortals() && ImmersivePortals.isTeleportingPortalPresent(blockEntity.getLevel().dimension()) &&
-                ModCompatChecker.valkyrienSkies() && VSHelper.isBlockInShipyard(blockEntity.getLevel(), blockPos)
+                blockEntity != null && blockEntity.getLevel() != null &&
+                ModCompatChecker.immersivePortals() && ImmersivePortals.isTeleportingPortalPresent(blockEntity.getLevel().dimension())
         ) {
             return Shapes.empty();
         }

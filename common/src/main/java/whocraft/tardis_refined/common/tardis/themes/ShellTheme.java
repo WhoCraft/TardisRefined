@@ -80,7 +80,19 @@ public class ShellTheme implements Theme {
     public static final RegistrySupplier<ShellTheme> LIFT = registerShellTheme("lift", true);
     public static final RegistrySupplier<ShellTheme> HIEROGLYPH = registerShellTheme("hieroglyph");
     public static final RegistrySupplier<ShellTheme> CASTLE = registerShellTheme("castle");
-    public static final RegistrySupplier<ShellTheme> PATHFINDER = registerShellTheme("pathfinder");
+    public static final RegistrySupplier<ShellTheme> PATHFINDER = registerShellTheme(
+            "pathfinder",
+            false,
+            sidedShapes(
+                    Map.of(
+                            Direction.NORTH, Block.box(0.0D, 0.0D, 0.0D, 16.0D, 32.0D, 2.0D),
+                            Direction.SOUTH, Block.box(0.0D, 0.0D, 14.0D, 16.0D, 32.0D, 16.0D),
+                            Direction.EAST, Block.box(14.0D, 0.0D, 0.0D, 16.0D, 32.0D, 16.0D),
+                            Direction.WEST, Block.box(0.0D, 0.0D, 0.0D, 2.0D, 32.0D, 16.0D)
+                    ),
+                    DEFAULT_INTERIOR_SHAPES
+            )
+    );
     public static final RegistrySupplier<ShellTheme> SHULKER = registerShellTheme(
             "shulker", false, openClosedShapes(
                     shapes(Shapes.block()),
