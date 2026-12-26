@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import whocraft.tardis_refined.TRConfig;
 import whocraft.tardis_refined.api.event.TardisCommonEvents;
 import whocraft.tardis_refined.common.block.console.GlobalConsoleBlock;
 import whocraft.tardis_refined.common.blockentity.console.GlobalConsoleBlockEntity;
@@ -37,6 +38,7 @@ import whocraft.tardis_refined.common.tardis.TardisArchitectureHandler;
 import whocraft.tardis_refined.common.tardis.TardisNavLocation;
 import whocraft.tardis_refined.common.tardis.control.flight.DimensionalControl;
 import whocraft.tardis_refined.common.util.LevelHelper;
+import whocraft.tardis_refined.common.util.Platform;
 import whocraft.tardis_refined.common.util.PlayerUtil;
 import whocraft.tardis_refined.common.util.TardisHelper;
 import whocraft.tardis_refined.compat.ModCompatChecker;
@@ -48,6 +50,7 @@ import whocraft.tardis_refined.registry.TRBlockRegistry;
 import whocraft.tardis_refined.registry.TRSoundRegistry;
 import whocraft.tardis_refined.registry.TRUpgrades;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 import static whocraft.tardis_refined.constants.NbtConstants.CAN_USE_CONTROLS;
@@ -57,7 +60,7 @@ public class TardisPilotingManager extends TickableHandler {
 
     public static final int MAX_THROTTLE_STAGE = 5;
     // CONSTANTS
-    private static final int TICKS_LANDING_MAX = 9 * 20;
+    public static final int TICKS_LANDING_MAX = 9 * 20;
     public static final int TICKS_COOLDOWN_MAX = (10 * 60) * 20;
     private static final double DEFAULT_MAXIMUM_FUEL = 1000;
     private static final double FLIGHT_COST = 0.5f;
@@ -73,6 +76,7 @@ public class TardisPilotingManager extends TickableHandler {
     private int ticksInFlight = 0;
     private int flightDistance = 100;
     private int distanceCovered = 0;
+    private double pointsToEarn = 0;
     private int ticksLanding = 0;
     private int ticksTakingOff = 0;
     private boolean sentLandingError = false;
@@ -99,8 +103,7 @@ public class TardisPilotingManager extends TickableHandler {
     private boolean isHandbrakeOn = false;
     private int throttleStage = 0;
 
-    private GlobalConsoleBlockEntity currentConsole;
-    private BlockPos currentConsoleBlockPos = BlockPos.ZERO;
+    private Optional<BlockPos> currentConsoleBlockPos = Optional.empty();
 
     private boolean isPassivelyRefuelling = false;
     private ShellBaseBlockEntity newCurrentBlockEntity;
@@ -128,9 +131,14 @@ public class TardisPilotingManager extends TickableHandler {
 
         this.currentLocation = NbtConstants.getTardisNavLocation(tag, NbtConstants.CURRENT_LOCATION);
         this.targetLocation = NbtConstants.getTardisNavLocation(tag, NbtConstants.TARGET_LOCATION);
+        this.targetLocation.setEditCallback(this::recalculateFlightDistanceIfNecessary);
         this.fastReturnLocation = NbtConstants.getTardisNavLocation(tag, NbtConstants.RETURN_LOCATION);
 
-        this.currentConsoleBlockPos = NbtUtils.readBlockPos(tag.getCompound(CURRENT_CONSOLE_POS));
+        if (tag.contains(CURRENT_CONSOLE_POS)) {
+            this.currentConsoleBlockPos = Optional.of(NbtUtils.readBlockPos(tag.getCompound(CURRENT_CONSOLE_POS)));
+        } else {
+            this.currentConsoleBlockPos = Optional.empty();
+        }
 
 
         this.ticksCrashing = tag.getInt(NbtConstants.TICKS_CRASHING);
@@ -138,6 +146,10 @@ public class TardisPilotingManager extends TickableHandler {
         this.isInCrashRecovery = tag.getBoolean(NbtConstants.IS_IN_RECOVERY);
         this.flightDistance = tag.getInt(NbtConstants.FLIGHT_DISTANCE);
         this.distanceCovered = tag.getInt(NbtConstants.DISTANCE_COVERED);
+        this.pointsToEarn = tag.getDouble(NbtConstants.POINTS_TO_EARN);
+        if (!tag.contains(NbtConstants.POINTS_TO_EARN)) {
+            this.pointsToEarn = this.distanceCovered * 0.05;
+        }
         this.canUseControls = tag.getBoolean(CAN_USE_CONTROLS);
 
         this.cordIncrementIndex = tag.getInt(NbtConstants.CONTROL_INCREMENT_INDEX);
@@ -164,11 +176,12 @@ public class TardisPilotingManager extends TickableHandler {
         tag.putBoolean(NbtConstants.IS_IN_RECOVERY, this.isInCrashRecovery);
         tag.putInt(NbtConstants.FLIGHT_DISTANCE, this.flightDistance);
         tag.putInt(NbtConstants.DISTANCE_COVERED, this.distanceCovered);
+        tag.putDouble(NbtConstants.POINTS_TO_EARN, this.pointsToEarn);
         tag.putBoolean(CAN_USE_CONTROLS, this.canUseControls);
         tag.putBoolean(NbtConstants.IS_PASSIVELY_REFUELING, this.isPassivelyRefuelling);
 
-        if (currentConsoleBlockPos != null) {
-            tag.put(CURRENT_CONSOLE_POS, NbtUtils.writeBlockPos(this.currentConsoleBlockPos));
+        if (currentConsoleBlockPos.isPresent()) {
+            tag.put(CURRENT_CONSOLE_POS, NbtUtils.writeBlockPos(this.currentConsoleBlockPos.get()));
         }
 
 
@@ -223,28 +236,13 @@ public class TardisPilotingManager extends TickableHandler {
                 this.isPassivelyRefuelling = false;
             }
         } else if (!operator.getInteriorManager().isCave() && level.getGameTime() % 20 == 0 && !isPassivelyRefuelling && this.getFuel() < (this.getMaximumFuel() * 0.05) && this.operator.getTardisState() == TardisLevelOperator.STATE_EYE_OF_HARMONY) {
-            if (currentConsole != null) {
-                level.playSound(null, currentConsole.getBlockPos(), TRSoundRegistry.ALARM.get(), SoundSource.AMBIENT, 10f, 1f);
-            }
+            level.playSound(null, getSoundCenterPos(), TRSoundRegistry.ALARM.get(), SoundSource.AMBIENT, 10f, 1f);
         }
 
 
     }
 
     private void onFlightTick(ServerLevel level) {
-        if (!this.autoLand) {
-            var flightDance = operator.getFlightDanceManager();
-            if (this.throttleStage == 0) {
-                if (flightDance.isDancing()) {
-                    flightDance.stopDancing();
-                }
-            } else {
-                if (!flightDance.isDancing() && isInFlight() && !isLanding() && distanceCovered < flightDistance) {
-                    flightDance.startFlightDance(currentConsole);
-                }
-            }
-        }
-
         if (this.throttleStage != 0 || this.autoLand) {
             ticksInFlight++;
 
@@ -255,14 +253,24 @@ public class TardisPilotingManager extends TickableHandler {
 
             if (this.operator.getLevel().getGameTime() % (20) == 0) {
                 if (distanceCovered <= flightDistance) {
-                    distanceCovered += (int) (throttleStage + (0.5 * throttleStage * speedModifier));
+                    double speed = (throttleStage + (0.5 * throttleStage * speedModifier));
+                    pointsToEarn += speed * TRConfig.SERVER.XP_FACTOR.get();
+                    speed *= TRConfig.SERVER.SPEED_FACTOR.get();
+                    if (TRConfig.SERVER.DISTANCE_CALCULATION.get() == TRConfig.Server.DistanceCalculation.LOGARITHMIC) {
+                        double logDist = flightDistance > 0 ? Math.log(flightDistance) : 0;
+                        double logSpeed = Math.log(speed);
+                        double logTime = logDist / logSpeed;
+                        speed = Math.max(speed, flightDistance / (Math.exp(logTime) * 10));
+                    }
+                    if (TRConfig.SERVER.DISTANCE_RANDOMNESS.get() > 0) {
+                        speed = speed + ((operator.getLevel().random.nextDouble() - 0.5) * (speed * TRConfig.SERVER.DISTANCE_RANDOMNESS.get() / 100));
+                    }
+                    distanceCovered += (int) speed;
 
                     // If this tick was enough to push us over.
                     if (distanceCovered >= flightDistance) {
-                        if (this.currentConsole != null) {
-                            level.playSound(null, currentConsole.getBlockPos(), TRSoundRegistry.DESTINATION_DING.get(), SoundSource.AMBIENT, 10f, 1f);
-                            this.operator.getFlightDanceManager().stopDancing();
-                        }
+                        level.playSound(null, getSoundCenterPos(), TRSoundRegistry.DESTINATION_DING.get(), SoundSource.AMBIENT, 10f, 1f);
+                        this.operator.getFlightDanceManager().stopDancing();
                     }
                 }
             }
@@ -410,6 +418,7 @@ public class TardisPilotingManager extends TickableHandler {
     }
 
     public Optional<TardisNavLocation> findClosestValidPosition(TardisNavLocation location, int radius) {
+        if (Platform.getServer() == null) return Optional.empty();
         ServerLevel level = location.getLevel();
         BlockPos position = location.getPosition();
         Direction direction = location.getDirection();
@@ -691,6 +700,10 @@ public class TardisPilotingManager extends TickableHandler {
         return !operator.getInteriorManager().isGeneratingDesktop() && !operator.getInteriorManager().isWaitingToGenerate() && !isInFlight && ticksTakingOff <= 0 && !this.isHandbrakeOn && !this.isCrashing && (!this.isOutOfFuel() || this.fuel > 5);
     }
 
+    public BlockPos getSoundCenterPos() {
+        return currentConsoleBlockPos.orElse(TardisArchitectureHandler.DESKTOP_CENTER_POS);
+    }
+
     /**
      * Logic to handle starting flight. Must be synced to client
      *
@@ -740,14 +753,12 @@ public class TardisPilotingManager extends TickableHandler {
             this.flightDistance = calculateFlightDistance(currentLocationPreTakeoff, targetPosition);
 
             if (!autoLand) {
-                this.operator.getFlightDanceManager().startFlightDance(this.currentConsole);
+                this.operator.getFlightDanceManager().startFlightDance(getCurrentConsole());
             }
 
 
             operator.setDoorClosed(true);
-            if (currentConsoleBlockPos != null) {
-                operator.getLevel().playSound(null, currentConsoleBlockPos, TRSoundRegistry.TARDIS_TAKEOFF.get(), SoundSource.AMBIENT, 10f, 1f);
-            }
+            operator.getLevel().playSound(null, getSoundCenterPos(), TRSoundRegistry.TARDIS_TAKEOFF.get(), SoundSource.AMBIENT, 10f, 1f);
             operator.getExteriorManager().playSoundAtShell(TRSoundRegistry.TARDIS_TAKEOFF.get(), SoundSource.BLOCKS, 1, 1);
 
 
@@ -766,10 +777,8 @@ public class TardisPilotingManager extends TickableHandler {
     }
 
     public void failTakeoff() {
-        if (this.currentConsole != null) {
-            this.operator.getLevel().playSound(null, this.currentConsole.getBlockPos(), TRSoundRegistry.FLIGHT_FAIL_START.get(), SoundSource.BLOCKS, 1, 1);
+        this.operator.getLevel().playSound(null, getSoundCenterPos(), TRSoundRegistry.FLIGHT_FAIL_START.get(), SoundSource.BLOCKS, 1, 1);
 
-        }
 
         this.throttleStage = 0;
 
@@ -784,12 +793,11 @@ public class TardisPilotingManager extends TickableHandler {
         return isInFlight && ticksTakingOff <= 0 && (distanceCovered >= flightDistance || this.autoLand) && !this.isCrashing;
     }
 
+    /**
+     * No longer used, changing the target location while in flight will automatically recalculate flight.
+     */
+    @Deprecated(forRemoval = true)
     public void recalculateFlightDistance() {
-        TardisNavLocation targetPosition = this.operator.getPilotingManager().getTargetLocation();
-        TardisNavLocation lastKnownLocation = getCurrentLocation().copy();
-
-        this.flightDistance = calculateFlightDistance(lastKnownLocation, targetPosition);
-        this.operator.getFlightDanceManager().startFlightDance(this.currentConsole);
 
     }
 
@@ -926,26 +934,26 @@ public class TardisPilotingManager extends TickableHandler {
             // TODO: Does this cause https://github.com/WhoCraft/TardisRefined/issues/427 ?
             setTargetLocation(location);
             setCurrentLocation(location);
+            operator.setDoorClosed(true);
 
             exteriorManager.startLanding(operator, location);
 
 
             exteriorManager.playSoundAtShell(isCrashing ? TRSoundRegistry.TARDIS_CRASH_LAND.get() : TRSoundRegistry.TARDIS_LAND.get(), SoundSource.BLOCKS, 1, 1);
 
-            if (currentConsole != null) {
-                level.playSound(null, currentConsole.getBlockPos(), isCrashing ? TRSoundRegistry.TARDIS_CRASH_LAND.get() : TRSoundRegistry.TARDIS_LAND.get(), SoundSource.AMBIENT, 10f, 1f);
-            } else {
-                level.playSound(null, TardisArchitectureHandler.DESKTOP_CENTER_POS, isCrashing ? TRSoundRegistry.TARDIS_CRASH_LAND.get() : TRSoundRegistry.TARDIS_LAND.get(), SoundSource.AMBIENT, 10f, 1f);
-            }
+            level.playSound(null, getSoundCenterPos(), isCrashing ? TRSoundRegistry.TARDIS_CRASH_LAND.get() : TRSoundRegistry.TARDIS_LAND.get(), SoundSource.AMBIENT, 10f, 1f);
 
-            int totalPoints = (int) (distanceCovered * 0.05f);
+            int totalPoints = (int) pointsToEarn;
             this.operator.getUpgradeHandler().addUpgradeXP(totalPoints);
 
-            var players = level.players();
-            for (var player : players) {
-                PlayerUtil.sendMessage(player, Component.translatable("+" + totalPoints + " XP"), true);
+            if (totalPoints != 0) {
+                var players = level.players();
+                for (var player : players) {
+                    PlayerUtil.sendMessage(player, Component.translatable("+" + totalPoints + " XP"), true);
+                }
             }
             distanceCovered = 0;
+            pointsToEarn = 0;
             this.operator.tardisClientData().sync();
 
             return true;
@@ -961,30 +969,14 @@ public class TardisPilotingManager extends TickableHandler {
      */
     private void endFlightEarly(boolean dramatic) {
 
-        BlockPos targetPosition = this.getTargetLocation().getPosition();
-        BlockPos startingPosition = this.getCurrentLocation().getPosition();
-
-        if (ModCompatChecker.valkyrienSkies()) {
-            targetPosition = VSHelper.toWorldPosition(getTargetLocation().getLevel(), targetPosition);
-            startingPosition = VSHelper.toWorldPosition(getCurrentLocation().getLevel(), startingPosition);
-        }
-
-        float percentage = this.getFlightPercentageCovered();
-        float percentageX = startingPosition.getX() + (targetPosition.getX() - startingPosition.getX()) * percentage;
-        float percentageY = startingPosition.getY() + (targetPosition.getY() - startingPosition.getY()) * percentage;
-        float percentageZ = startingPosition.getZ() + (targetPosition.getZ() - startingPosition.getZ()) * percentage;
-
-        TardisNavLocation newLocation = new TardisNavLocation(new BlockPos((int) percentageX, (int) percentageY, (int) percentageZ), this.getTargetLocation().getDirection(), percentage > 0.49f ? this.getTargetLocation().getLevel() : this.getCurrentLocation().getLevel());
-        setTargetLocation(newLocation);
+        setTargetLocation(getCurrentInFlightPos());
 
         if (dramatic) {
             for (Player player : this.operator.getLevel().players()) {
                 MobEffectInstance mobEffectInstance = new MobEffectInstance(MobEffects.DARKNESS, 180, 180, false, false);
                 player.addEffect(mobEffectInstance);
             }
-            if (this.currentConsole != null) {
-                this.operator.getLevel().explode(null, this.currentConsole.getBlockPos().getX(), this.currentConsole.getBlockPos().getY(), this.currentConsole.getBlockPos().getZ(), 2f, Level.ExplosionInteraction.NONE);
-            }
+            this.operator.getLevel().explode(null, getSoundCenterPos().getX(), getSoundCenterPos().getY(), getSoundCenterPos().getZ(), 2f, Level.ExplosionInteraction.NONE);
         }
 
         this.endFlight(true, false);
@@ -1000,8 +992,9 @@ public class TardisPilotingManager extends TickableHandler {
         this.operator.getExteriorManager().setIsTakingOff(false);
         TardisCommonEvents.TAKE_OFF.invoker().onTakeOff(operator, lastKnown.getLevel(), lastKnown.getPosition());
 
-        if (this.currentConsole != null && distanceCovered < flightDistance) {
-            operator.getFlightDanceManager().startFlightDance(this.currentConsole);
+        var console = getCurrentConsole();
+        if (console != null && distanceCovered < flightDistance) {
+            operator.getFlightDanceManager().startFlightDance(console);
         }
 
 
@@ -1016,14 +1009,33 @@ public class TardisPilotingManager extends TickableHandler {
 
         this.isInFlight = false;
         this.ticksTakingOff = 0;
+        this.ticksLanding = 0;
         this.autoLand = false;
 
         if (this.getFuel() < getMaximumFuel() * 0.1) {
-            this.operator.getLevel().playSound(null, this.currentConsoleBlockPos, TRSoundRegistry.LOW_FUEL.get(), SoundSource.AMBIENT, 1000, 1);
+            this.operator.getLevel().playSound(null, getSoundCenterPos(), TRSoundRegistry.LOW_FUEL.get(), SoundSource.AMBIENT, 1000, 1);
         }
 
         TardisCommonEvents.LAND.invoker().onLand(operator, getTargetLocation().getLevel(), getTargetLocation().getPosition());
         this.operator.tardisClientData().sync();
+    }
+
+    public TardisNavLocation getCurrentInFlightPos() {
+        if (!isInFlight()) return getCurrentLocation();
+        BlockPos targetPosition = this.getTargetLocation().getPosition();
+        BlockPos startingPosition = this.getCurrentLocation().getPosition();
+
+        if (ModCompatChecker.valkyrienSkies()) {
+            targetPosition = VSHelper.toWorldPosition(getTargetLocation().getLevel(), targetPosition);
+            startingPosition = VSHelper.toWorldPosition(getCurrentLocation().getLevel(), startingPosition);
+        }
+
+        float percentage = this.getFlightPercentageCovered();
+        float percentageX = startingPosition.getX() + (targetPosition.getX() - startingPosition.getX()) * percentage;
+        float percentageY = startingPosition.getY() + (targetPosition.getY() - startingPosition.getY()) * percentage;
+        float percentageZ = startingPosition.getZ() + (targetPosition.getZ() - startingPosition.getZ()) * percentage;
+
+        return new TardisNavLocation(new BlockPos((int) percentageX, (int) percentageY, (int) percentageZ), this.getTargetLocation().getDirection(), percentage > 0.49f ? this.getTargetLocation().getLevel() : this.getCurrentLocation().getLevel());
     }
 
     // Triggers the crash event.
@@ -1048,18 +1060,7 @@ public class TardisPilotingManager extends TickableHandler {
             this.getTargetLocation().setLevel(this.operator.getLevel().getServer().overworld());
         }
 
-        float progress = getFlightPercentageCovered();
-
-        Vec3 targetPos = this.getTargetLocation().getPosition().getCenter();
-        BlockPos currentLoc = this.getCurrentLocation().getPosition();
-        Vec3 currentPos = new Vec3(currentLoc.getX(), currentLoc.getY(), currentLoc.getZ());
-
-        int x = (int) (currentPos.x + ((targetPos.x - currentPos.x) * progress));
-        int y = (int) (currentPos.y + ((targetPos.y - currentPos.y) * progress));
-        int z = (int) (currentPos.z + ((targetPos.z - currentPos.z) * progress));
-
-        BlockPos landingLocation = new BlockPos(x, y, z);
-        this.setTargetPosition(landingLocation);
+        this.setTargetLocation(getCurrentInFlightPos());
         TardisNavLocation weWantToGoHere = this.getTargetLocation().copy();
         setTargetLocation(weWantToGoHere);
         setCurrentLocation(weWantToGoHere);
@@ -1103,9 +1104,27 @@ public class TardisPilotingManager extends TickableHandler {
         return this.targetLocation;
     }
 
+    private void recalculateFlightDistanceIfNecessary(TardisNavLocation lastKnownLocation) {
+        if (isInFlight() && !isLanding()) {
+            TardisNavLocation targetPosition = this.operator.getPilotingManager().getTargetLocation();
+
+            float oldProgress = getFlightPercentageCovered();
+            this.flightDistance = calculateFlightDistance(lastKnownLocation, targetPosition);
+            if (oldProgress < 1) {
+                this.flightDistance += Math.round(this.flightDistance * oldProgress * 2);
+                this.distanceCovered = Math.round(this.flightDistance * oldProgress);
+            } else {
+                this.distanceCovered = 0;
+            }
+            this.operator.getFlightDanceManager().startFlightDance(this.getCurrentConsole());
+        }
+    }
 
     public void setTargetLocation(TardisNavLocation targetLocation) {
+        var prev = this.targetLocation;
         this.targetLocation = targetLocation.copy();
+        recalculateFlightDistanceIfNecessary(prev);
+        this.targetLocation.setEditCallback(this::recalculateFlightDistanceIfNecessary);
     }
 
     /**
@@ -1204,31 +1223,35 @@ public class TardisPilotingManager extends TickableHandler {
         return (ticksinCrashRecovery > 0);
     }
 
+    public Optional<BlockPos> getCurrentConsoleBlockPos() {
+        return currentConsoleBlockPos;
+    }
+
     public GlobalConsoleBlockEntity getCurrentConsole() {
 
-        if (this.currentConsole == null && this.currentConsoleBlockPos != null) {
-            if (operator.getLevel().getBlockEntity(this.currentConsoleBlockPos) instanceof GlobalConsoleBlockEntity globalConsoleBlockEntity) {
-                this.currentConsole = globalConsoleBlockEntity;
+        if (this.currentConsoleBlockPos.isPresent()) {
+            if (operator.getLevel().getBlockEntity(this.currentConsoleBlockPos.get()) instanceof GlobalConsoleBlockEntity globalConsoleBlockEntity) {
+                return globalConsoleBlockEntity;
             }
         }
 
-        return this.currentConsole;
+        return null;
     }
 
 
-    public void setCurrentConsole(GlobalConsoleBlockEntity newConsole) {
+    public void setCurrentConsole(@Nullable GlobalConsoleBlockEntity newConsole) {
 
-        if (this.currentConsole != null) {
+        if (currentConsoleBlockPos.isPresent()) {
 
-            Level level = this.currentConsole.getLevel();
+            Level level = operator.getLevel();
 
-            if (level.getBlockState(this.currentConsole.getBlockPos()).getBlock() instanceof GlobalConsoleBlock && level.getBlockEntity(this.currentConsole.getBlockPos()) instanceof GlobalConsoleBlockEntity consoleBlockEntity) {
+            if (level != null && level.getBlockState(currentConsoleBlockPos.get()).getBlock() instanceof GlobalConsoleBlock && level.getBlockEntity(currentConsoleBlockPos.get()) instanceof GlobalConsoleBlockEntity consoleBlockEntity) {
 
                 ResourceLocation oldTheme = consoleBlockEntity.theme();
                 ConsolePattern oldPattern = consoleBlockEntity.pattern();
 
-                level.setBlock(this.currentConsole.getBlockPos(), this.currentConsole.getBlockState().setValue(GlobalConsoleBlock.POWERED, false), Block.UPDATE_ALL);
-                GlobalConsoleBlockEntity updated = (GlobalConsoleBlockEntity) level.getBlockEntity(this.currentConsole.getBlockPos());
+                level.setBlock(currentConsoleBlockPos.get(), level.getBlockState(currentConsoleBlockPos.get()).setValue(GlobalConsoleBlock.POWERED, false), Block.UPDATE_ALL);
+                GlobalConsoleBlockEntity updated = (GlobalConsoleBlockEntity) level.getBlockEntity(currentConsoleBlockPos.get());
                 updated.setConsoleTheme(oldTheme);
                 updated.setPattern(oldPattern);
                 updated.sendUpdates();
@@ -1237,24 +1260,25 @@ public class TardisPilotingManager extends TickableHandler {
         }
 
 
-        this.currentConsole = newConsole;
-        this.currentConsoleBlockPos = newConsole.getBlockPos();
+        this.currentConsoleBlockPos = Optional.ofNullable(newConsole != null ? newConsole.getBlockPos() : null);
 
-        Level level = this.currentConsole.getLevel();
+        if (newConsole != null && newConsole.hasLevel()) {
+            Level level = newConsole.getLevel();
 
-        if (level.getBlockState(this.currentConsole.getBlockPos()).getBlock() instanceof GlobalConsoleBlock && level.getBlockEntity(this.currentConsole.getBlockPos()) instanceof GlobalConsoleBlockEntity consoleBlockEntity) {
+            if (level.getBlockState(newConsole.getBlockPos()).getBlock() instanceof GlobalConsoleBlock && level.getBlockEntity(newConsole.getBlockPos()) instanceof GlobalConsoleBlockEntity consoleBlockEntity) {
 
-            ResourceLocation oldTheme = consoleBlockEntity.theme();
-            ConsolePattern oldPattern = consoleBlockEntity.pattern();
+                ResourceLocation oldTheme = consoleBlockEntity.theme();
+                ConsolePattern oldPattern = consoleBlockEntity.pattern();
 
-            level.setBlock(this.currentConsoleBlockPos, this.currentConsole.getBlockState().setValue(GlobalConsoleBlock.POWERED, true), Block.UPDATE_ALL);
-            GlobalConsoleBlockEntity updated = (GlobalConsoleBlockEntity) level.getBlockEntity(this.currentConsoleBlockPos);
-            updated.setConsoleTheme(oldTheme);
-            updated.setPattern(oldPattern);
-            updated.sendUpdates();
+                level.setBlock(this.currentConsoleBlockPos.get(), newConsole.getBlockState().setValue(GlobalConsoleBlock.POWERED, true), Block.UPDATE_ALL);
+                GlobalConsoleBlockEntity updated = (GlobalConsoleBlockEntity) level.getBlockEntity(this.currentConsoleBlockPos.get());
+                updated.setConsoleTheme(oldTheme);
+                updated.setPattern(oldPattern);
+                updated.sendUpdates();
 
-            level.playSound(null, this.currentConsoleBlockPos, TRSoundRegistry.CONSOLE_POWER_ON.get(), SoundSource.BLOCKS, 2f, 1f);
+                level.playSound(null, this.currentConsoleBlockPos.get(), TRSoundRegistry.CONSOLE_POWER_ON.get(), SoundSource.BLOCKS, 2f, 1f);
 
+            }
         }
     }
 

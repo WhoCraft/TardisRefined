@@ -22,6 +22,10 @@ public class ModMessages {
     public static final String UI_MONITOR_UPLOAD_WAYPOINTS = ui("monitor.upload.waypoints");
     public static final String UI_MONITOR_UPLOAD_COORDS = ui("monitor.upload.coords");
     public static final String UI_MONITOR_SELECT_HUM = ui("monitor.select.hum");
+    public static final String UI_MONITOR_SETTINGS = ui("monitor.select.settings");
+    public static final String UI_MONITOR_SETTINGS_ON = ui("monitor.select.settings.on");
+    public static final String UI_MONITOR_SETTINGS_OFF = ui("monitor.select.settings.off");
+    public static final String UI_MONITOR_SETTINGS_UNAVAILABLE_ARS = ui("monitor.select.settings.unavailable.ars");
     public static final String UI_MONITOR_EJECT = ui("monitor.select.eject");
     public static final String UI_EJECT_CANNOT_IN_FLIGHT = ui("monitor.select.eject_fail");
     public static final String UI_MONITOR_NO_WAYPOINTS = ui("monitor.no.waypoints");
@@ -55,6 +59,10 @@ public class ModMessages {
     public static final String CONFIG_CUSTOM_SHADERS = config("config_custom_shaders");
     public static final String SCREEN_SHAKE_MULTIPLIER = config("screen_shake_multiplier");
     public static final String CONFIG_BANNED_DIMENSIONS = config("banned_dimensions");
+    public static final String CONFIG_DISTANCE_CALCULATION = config("distance.calculation");
+    public static final String CONFIG_DISTANCE_RANDOMNESS = config("distance.randomness");
+    public static final String CONFIG_DISTANCE_SPEED_FACTOR = config("distance.speed_factor");
+    public static final String CONFIG_DISTANCE_XP_FACTOR = config("distance.xp_factor");
     public static final String CMD_DIM_NOT_A_TARDIS = cmdOutput("dim_not_a_tardis");
     public static final String CMD_NO_INTERNAL_DOOR = cmdOutput("no_internal_door");
     public static final String CMD_EXPORT_DESKTOP_IN_PROGRESS = cmdOutput("export_desktop.in_progress");
@@ -104,6 +112,7 @@ public class ModMessages {
     public static String HANDBRAKE_WARNING = message("handbrake_warning");
     public static String CONSOLE_CONFIGURATION_NOT_IN_FLIGHT = message("console_config_not_in_flight");
     public static String CONSOLE_NOT_IN_FLIGHT = message("cannot_switch_console_units_whilst_in_flight");
+    public static String CONSOLE_USE_CONFIGURATOR_TO_BREAK = message("use_configurator_to_break");
     public static String NO_END_DRAGON_PREVENTS = message("no_end_dragon_prevents");
     public static String TARDIS_IS_ON_THE_WAY = message("tardis_on_the_way");
     public static String LANDING_PAD_NOT_UNLOCKED = message("landing_pad_unlocked");
