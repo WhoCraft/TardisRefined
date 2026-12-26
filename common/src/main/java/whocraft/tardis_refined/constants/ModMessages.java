@@ -125,6 +125,7 @@ public class ModMessages {
     public static String HANDBRAKE_WARNING = message("handbrake_warning");
     public static String CONSOLE_CONFIGURATION_NOT_IN_FLIGHT = message("console_config_not_in_flight");
     public static String CONSOLE_NOT_IN_FLIGHT = message("cannot_switch_console_units_whilst_in_flight");
+    public static String CONSOLE_USE_CONFIGURATOR_TO_BREAK = message("use_configurator_to_break");
     public static String NO_END_DRAGON_PREVENTS = message("no_end_dragon_prevents");
     public static String TARDIS_IS_ON_THE_WAY = message("tardis_on_the_way");
     public static String LANDING_PAD_NOT_UNLOCKED = message("landing_pad_unlocked");
@@ -137,6 +138,9 @@ public class ModMessages {
     public static String FUEL_OFFLINE = message("fuel_offline");
     public static String DOOR_LOCKED = message("door_locked");
     public static String DOOR_UNLOCKED = message("door_unlocked");
+    public static String TARGET_LOCKED = message("target_locked");
+    public static String LOCKED_CANNOT_USE = message("locked_cannot_used");
+    public static String TARGET_UNLOCKED = message("target_unlocked");
     public static String NO_DESKTOP_NO_FUEL = message("desktop_cancel_not_enough_fuel");
     public static String ASTRAL_MANIPULATOR_ENGAGED = message("astral_manipulator_engaged");
     public static String ROOT_PLANT_CUT_OPEN = message("root_plant_cut_open");

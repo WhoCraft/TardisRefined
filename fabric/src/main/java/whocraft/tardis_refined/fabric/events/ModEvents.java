@@ -42,6 +42,7 @@ import whocraft.tardis_refined.common.util.RegistryHelper;
 import whocraft.tardis_refined.common.util.TardisHelper;
 import whocraft.tardis_refined.compat.ModCompatChecker;
 import whocraft.tardis_refined.compat.portals.ImmersivePortals;
+import whocraft.tardis_refined.compat.portals.ImmersivePortalsClient;
 import whocraft.tardis_refined.registry.TRDimensionTypes;
 import whocraft.tardis_refined.registry.TRItemRegistry;
 import whocraft.tardis_refined.registry.TRPointOfInterestTypes;
@@ -68,8 +69,6 @@ public class ModEvents {
             ServerLevel world = server.getLevel(Level.OVERWORLD);
 
             DimensionHandler.loadLevels(world);
-
-            // We call this here to make sure blocks are registered
             TRPointOfInterestTypes.registerBlockStates();
 
             TardisHelper.handleStartupRemoval(server);
@@ -105,6 +104,11 @@ public class ModEvents {
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             DimensionHandler.onServerStopped(server);
+        });
+
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+            MiscHelper.onBlockPunched(world, player, pos, hand, direction);
+            return InteractionResult.PASS;
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> TardisRefinedCommand.register(dispatcher));

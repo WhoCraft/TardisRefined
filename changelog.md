@@ -3,6 +3,9 @@
 ![TARDIS Refined](https://wiki.tardisrefined.net/TARDIS-Refined-Wiki/tardis_refined_v2_1.png)
 
 #### Additions
+- Added a coordinate lock control which prevents changing the target position while enabled. Note that this control will be missing from addon consoles until they add it manually.
+
+#### Bug Fix
 
 - Added tab support to the ARS GUI. Each root node gets its own tab.
 - Added keyboard navigation support to the ARS GUI. Use Tab to cycle through tabs.
@@ -25,6 +28,7 @@
 - Pressing E will now close Monitor, ARS, and Astral Manipulator GUIs.
 - Improved keyboard navigation support for the Monitor and Astral Manipulator GUIs.
 - The TARDIS item will now read the `setup_data` tag on the item, if it exists, and pass it on to the created TARDIS.
+- Now displays a message when the player tries to break the console manually inside the TARDIS telling them to use the console configurator.
 - The terraformer will now accept oxidized and waxed copper block variants for terraforming the root shell.
 
 #### Configs
@@ -37,6 +41,9 @@
 
 #### Bug Fixes
 
+- Restored Create Display Link support for Create 0.5.1 (e.g. Create Fabric 0.5.1-j); Create 6 is still supported.
+- Fixed the Pathfinder shell not being walkable-through: its collision/teleport box now sits at its doors (the back of
+  the block), and its Immersive Portals portals match the doorway.
 - Fix distance not recalculated when loading a waypoint or using fast return.
 - Fix mid-flight flight distance recalculation always using the takeoff position instead of the actual location in the journey.
 - Fix crash when creating a TARDIS on a ship.
@@ -57,4 +64,5 @@
 - Fixed the TARDIS sometimes playing the default hum when set to a different hum.
 - Fixed materialize around not working in unloaded chunks.
 - Fixed materialize around bringing mobs along when taking off.
+- Fixed crash when relogging while TARDIS is unable to land.
 - Fixed offline players not being ejected from the TARDIS when changing the desktop or deleting the TARDIS.

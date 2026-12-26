@@ -159,6 +159,7 @@ public class LangProviderEnglish extends LanguageProvider {
         addControl(TRControlRegistry.FUEL.get(), "Fuel");
         addControl(TRControlRegistry.READOUT.get(), "GPS");
         addControl(TRControlRegistry.EXTERIOR_DISPLAY.get(), "Exterior Display");
+        addControl(TRControlRegistry.TARGET_LOCK.get(), "Coordinate Lock");
 
 
         String errorPrefix =  ChatFormatting.BOLD +  ChatFormatting.RED.toString() + "[ERROR] " + ChatFormatting.RESET;
@@ -175,6 +176,7 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.NO_FLIGHT_TRANSITIVE, "Cannot change handbrake state whilst in transitive flight");
         add(ModMessages.HANDBRAKE_WARNING, "Ship is in flight. Left click the handbrake to engage");
         add(ModMessages.CONSOLE_NOT_IN_FLIGHT, "Cannot change consoles whilst in flight");
+        add(ModMessages.CONSOLE_USE_CONFIGURATOR_TO_BREAK, "Use the console configurator to break the console");
         add(ModMessages.NO_END_DRAGON_PREVENTS, "A dragon prevents you from progressing to The End");
         add(ModMessages.TARDIS_IS_ON_THE_WAY, "TARDIS has been summoned and is on the way");
         add(ModMessages.LANDING_PAD_NOT_UNLOCKED, errorPrefix +"Specified TARDIS rejected landing pad signal");
@@ -194,6 +196,9 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.DESTINATION, "DESTINATION");
         add(ModMessages.DOOR_LOCKED, "Door locked");
         add(ModMessages.DOOR_UNLOCKED, "Door unlocked");
+        add(ModMessages.TARGET_LOCKED, "Coordinates locked");
+        add(ModMessages.TARGET_UNLOCKED, "Coordinates unlocked");
+        add(ModMessages.LOCKED_CANNOT_USE, "Cannot use whilst coordinates are locked");
         add(ModMessages.RECOVERY_PROGRESS, "Recovery Progress: %s");
         add(ModMessages.SUBMIT, "Submit");
         add(ModMessages.VILLAGER_CAN_FLY, "Pilot?");
@@ -360,8 +365,8 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.SCREEN_SHAKE_MULTIPLIER, "Screen Shake Multiplier");
 
         /*Overlay Messages*/
-        add(ModMessages.ASCEND_KEY, "Ascend: %s");
-        add(ModMessages.DESCEND_KEY, "Descend: %s");
+        add(ModMessages.ASCEND_KEY, "Ascend:");
+        add(ModMessages.DESCEND_KEY, "Descend:");
         add(ModMessages.EXIT_EXTERNAL_VIEW, "Exit Shell View: ");
         add(ModMessages.DELETION_TIMER, "Automatic Ejection in %s");
 

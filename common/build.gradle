@@ -9,6 +9,17 @@ loom {
     accessWidenerPath = file("src/main/resources/tardis_refined.accesswidener")
 }
 
+// Compile-only stubs for Create 0.5.1.x classes that no longer exist in Create 6.
+sourceSets {
+    createLegacyStubs {
+        java.srcDir "src/createLegacyStubs/java"
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+    main {
+        compileClasspath += sourceSets.createLegacyStubs.output
+    }
+}
+
 dependencies {
     // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
     // Do NOT use other classes from fabric loader
