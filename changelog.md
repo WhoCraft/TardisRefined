@@ -4,9 +4,6 @@
 
 #### Additions
 - Added a coordinate lock control which prevents changing the target position while enabled. Note that this control will be missing from addon consoles until they add it manually.
-
-#### Bug Fix
-
 - Added tab support to the ARS GUI. Each root node gets its own tab.
 - Added keyboard navigation support to the ARS GUI. Use Tab to cycle through tabs.
 - Added a System Settings screen to the Monitor. Currently, it only contains a setting to toggle materialize around on and off.
