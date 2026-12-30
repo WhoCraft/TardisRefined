@@ -1,4 +1,4 @@
-# Version 2.1.8
+# Version 2.2.0
 
 ![TARDIS Refined](https://wiki.tardisrefined.net/TARDIS-Refined-Wiki/tardis_refined_v2_1.png)
 
