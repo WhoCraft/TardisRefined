@@ -11,8 +11,8 @@ import static whocraft.tardis_refined.common.GravityUtil.easeMovement;
 
 public class GravityClient {
 
-    private static final float SHAFT_ASCEND_SPEED  = 0.12f;
-    private static final float SHAFT_DESCEND_SPEED = 0.12f;
+    private static final float SHAFT_ASCEND_SPEED  = 0.45f;
+    private static final float SHAFT_DESCEND_SPEED = 0.45f;
     private static final float SHAFT_DRAG          = 0.75f;
 
     public static void moveGravity(Player player, CallbackInfo info) {
@@ -37,7 +37,7 @@ public class GravityClient {
             newY = Math.min(vel.y + easeMovement(), SHAFT_ASCEND_SPEED);
             info.cancel();
         } else if (options.keyShift.isDown()) {
-            newY = Math.max(vel.y - easeMovement(), -SHAFT_DESCEND_SPEED);
+            newY = Math.max(vel.y - easeMovement() - 0.08, -SHAFT_DESCEND_SPEED);
             info.cancel();
         } else {
             // Bring vertical momentum to zero smoothly rather than snapping

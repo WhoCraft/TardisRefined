@@ -33,6 +33,7 @@ import qouteall.q_misc_util.my_util.DQuaternion;
 import whocraft.tardis_refined.TRConfig;
 import whocraft.tardis_refined.api.event.EventResult;
 import whocraft.tardis_refined.api.event.TardisCommonEvents;
+import whocraft.tardis_refined.common.block.door.InternalDoorBlock;
 import whocraft.tardis_refined.common.blockentity.door.TardisInternalDoor;
 import whocraft.tardis_refined.common.blockentity.shell.ExteriorShell;
 import whocraft.tardis_refined.common.capability.tardis.TardisLevelOperator;
@@ -559,16 +560,31 @@ public class ImmersivePortals {
         );
     }
 
+    private static Vec3 getInteriorExtraOffset(BlockState state) {
+        if (state.hasProperty(InternalDoorBlock.OFFSET) && state.getValue(InternalDoorBlock.OFFSET)) {
+            var facing = state.getValue(InternalDoorBlock.FACING);
+            return switch (facing) {
+                case EAST -> new Vec3(0, 0, -0.5);
+                case SOUTH -> new Vec3(0.5, 0, 0);
+                case WEST -> new Vec3(0, 0, 0.5);
+                case NORTH -> new Vec3(-0.5, 0, 0);
+                default -> Vec3.ZERO;
+            };
+        }
+        return Vec3.ZERO;
+    }
+
     private static Vec3 getPortalPosForBlockPos(
             BlockPos pos,
             Direction direction,
-            PortalOffets.OffsetData offset
+            PortalOffets.OffsetData offset,
+            Vec3 extraOffset
     ) {
         Vec3 returnPos =
                 new Vec3(
-                        pos.getX() + 0.5,
-                        pos.getY() + 1,
-                        pos.getZ() + 0.5
+                        pos.getX() + 0.5 + extraOffset.x,
+                        pos.getY() + 1 + extraOffset.y,
+                        pos.getZ() + 0.5 + extraOffset.z
                 );
 
         return switch (direction) {
@@ -758,7 +774,8 @@ public class ImmersivePortals {
                 getPortalPosForBlockPos(
                         door.getTeleportPosition(),
                         door.getTeleportRotation(),
-                        themeData.intDoor()
+                        themeData.intDoor(),
+		                getInteriorExtraOffset(operator.getLevel().getBlockState(door.getDoorPosition()))
                 );
 
         PositionHolder interiorPos =
@@ -793,7 +810,8 @@ public class ImmersivePortals {
                 getPortalPosForBlockPos(
                         location.getPosition(),
                         shellFacing,
-                        themeData.shell()
+                        themeData.shell(),
+		                Vec3.ZERO
                 ).subtract(
                         Vec3.atLowerCornerOf(shellFacing.getNormal())
                                 .scale(SHELL_PORTAL_BACK_OFFSET)
@@ -952,7 +970,8 @@ public class ImmersivePortals {
                 getPortalPosForBlockPos(
                         entryPositionBPos,
                         door.getTeleportRotation(),
-                        interiorDoor
+                        interiorDoor,
+                        getInteriorExtraOffset(operator.getLevel().getBlockState(door.getDoorPosition()))
                 );
 
         BlockPos exteriorEntryBPos =
@@ -964,7 +983,8 @@ public class ImmersivePortals {
                 getPortalPosForBlockPos(
                         exteriorEntryBPos,
                         shellFacing,
-                        exteriorDoor
+                        exteriorDoor,
+		                Vec3.ZERO
                 ).subtract(
                         Vec3.atLowerCornerOf(shellFacing.getNormal())
                                 .scale(SHELL_PORTAL_BACK_OFFSET)

@@ -14,9 +14,11 @@
     "PlayerEntityMixin",
     "PlayerListMixin",
     "ServerChunkCacheMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin",
     "VillagerGoalPackagesMixin",
-    "VillagerMixin"
+    "VillagerMixin",
+    "compat.valkyrien_skies.RaycastUtilsKtMixin"
   ],
   "client": [
     "LocalPlayerMixin",
@@ -34,5 +36,8 @@
   ],
   "injectors": {
     "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
   }
 }
