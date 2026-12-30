@@ -50,3 +50,4 @@
 - Fixed materialize around not working in unloaded chunks.
 - Fixed materialize around bringing mobs along when taking off.
 - Fixed crash when relogging while TARDIS is unable to land.
+- Fixed Drifter shell flickering with Immersive Portals if the console has a shell holo.
