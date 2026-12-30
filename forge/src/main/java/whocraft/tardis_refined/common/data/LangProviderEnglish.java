@@ -167,6 +167,7 @@ public class LangProviderEnglish extends LanguageProvider {
         /*Messages*/
         add(ModMessages.SPAWN_TARDIS_DIMENSION_FAIL, ChatFormatting.RED + "You cannot spawn a TARDIS inside this dimension.");
 
+        add(ModMessages.DELETED_TARDIS, "TARDIS has been deleted");
         add(ModMessages.MSG_EXTERIOR_COOLDOWN, "You must wait %s seconds");
         add(ModMessages.MSG_KEY_BOUND, "Key Bound to %s");
         add(ModMessages.MSG_KEY_CYCLED, "Main: %s");
@@ -232,6 +233,12 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.CMD_ARG_UPGRADE_INVALID, "Invalid Upgrade of ID %s");
         add(ModMessages.CMD_ARG_DESKTOP_INVALID, "Invalid Desktop of ID %s");
         add(ModMessages.CMD_ARG_SHELL_INVALID, "Invalid Shell of ID %s");
+
+        add(ModMessages.CMD_CONFIRM_INVALID, "No confirmation with key %s pending");
+        add(ModMessages.CMD_CONFIRM_INFO, "To confirm, please run %s");
+        add(ModMessages.CMD_CANCEL_MULTI, "Cancelled %s pending commands");
+        add(ModMessages.CMD_CANCEL_SINGLE, "Cancelled 1 pending command");
+        add(ModMessages.CMD_DELETE_WARNING, "Are you sure you want to delete %s?");
 
         /*GUI*/
         add(ModMessages.UI_MONITOR_MAIN_TITLE, "COMPUTER BANK");
@@ -338,8 +345,11 @@ public class LangProviderEnglish extends LanguageProvider {
         /*Config*/
         add(ModMessages.CONFIG_IP_COMPAT, "Immersive Portals Compatibility?");
         add(ModMessages.CONFIG_IP_VS_COLLISION, "Immersive Portals Valkyrien Skies Collision");
-        add(ModMessages.CONFIG_IP_TELEPORTATION, "Immersive Portals Teleportation Mode");
-        add(ModMessages.CONFIG_IP_TELEPORTATION_VS, "Immersive Portals Teleportation Mode on Valkyrien Skies ships");
+        add(ModMessages.CONFIG_IP_DIMENSION_ADDER, "Immersive Portals Dimension Adder");
+        add(ModMessages.CONFIG_IP_DIMENSION_REMOVER, "Immersive Portals Dimension Remover");
+        add(ModMessages.CONFIG_IP_SMOOTH_TELEPORTATION, "Immersive Portals Smooth Teleportation");
+        add(ModMessages.CONFIG_IP_TELEPORTATION_MODE, "Immersive Portals Teleportation Mode");
+        add(ModMessages.CONFIG_IP_TELEPORTATION_MODE_VS, "Immersive Portals Teleportation Mode on Valkyrien Skies ships");
         add(ModMessages.CONFIG_CONTROL_NAMES, "Render control names?");
         add(ModMessages.CONFIG_BANNED_DIMENSIONS, "Banned Dimensions");
         add(ModMessages.CONFIG_DISTANCE_CALCULATION, "Distance Calculation");
@@ -349,12 +359,16 @@ public class LangProviderEnglish extends LanguageProvider {
         add(ModMessages.CONFIG_IDLE_CONSOLE_ANIMS, "Play idle console animations");
         add(ModMessages.CONFIG_RENDER_VORTEX_IN_DOOR, "Render Vortex within interior door");
         add(ModMessages.CONFIG_CUSTOM_SHADERS, "Use Custom Shaders");
+        add(ModMessages.CONFIG_DIMENSION_DELETE_MODE, "Dimension Delete Mode");
+        add(ModMessages.CONFIG_DELETION_COLLAPSE, "Delete Escape Sequence");
+        add(ModMessages.CONFIG_DELETION_TIMER, "Deletion Timer");
         add(ModMessages.SCREEN_SHAKE_MULTIPLIER, "Screen Shake Multiplier");
 
         /*Overlay Messages*/
         add(ModMessages.ASCEND_KEY, "Ascend:");
         add(ModMessages.DESCEND_KEY, "Descend:");
         add(ModMessages.EXIT_EXTERNAL_VIEW, "Exit Shell View: ");
+        add(ModMessages.DELETION_TIMER, "Automatic Ejection in %s");
 
         /*Upgrades*/
         addUpgrade(TRUpgrades.CHAMELEON_CIRCUIT_SYSTEM.get(), "Chameleon Circuit", "Allows the TARDIS to change it's shape");

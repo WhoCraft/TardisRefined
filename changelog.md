@@ -14,6 +14,12 @@
 - Added config option to choose how much the travel time can vary in percentage.
 - Added config option to change the default TARDIS travel speed.
 - Added config option to change the default TARDIS XP gain.
+- The terraformer can now delete the TARDIS. Place the terraformer on top of a 3x3 platform of TNT and activate it with your amethyst screwdriver (note that you need to break all the artron pillars first).
+
+#### Commands
+
+- Added `/tardis_refined delete <tardis>` which deletes the given TARDIS and its dimension.
+- Added `/tardis_refined confirm` and `/tardis_refined cancel` for use with the new delete command (these commands are only available when there is a command to confirm).
 
 #### Changes
 
@@ -23,6 +29,15 @@
 - Improved keyboard navigation support for the Monitor and Astral Manipulator GUIs.
 - The TARDIS item will now read the `setup_data` tag on the item, if it exists, and pass it on to the created TARDIS.
 - Now displays a message when the player tries to break the console manually inside the TARDIS telling them to use the console configurator.
+- The terraformer will now accept oxidized and waxed copper block variants for terraforming the root shell.
+
+#### Configs
+
+- Config to not use the Immersive Portals dimension adder.
+- Config to not use the Immersive Portals dimension remover.
+- Config to not use smooth Immersive Portals teleportation.
+- Config to choose which deletion mode to use. Either immediately or scheduled for the next shutdown.
+- Config to toggle whether blocks should break and fall from the ceiling while deleting the TARDIS.
 
 #### Bug Fixes
 
@@ -50,3 +65,4 @@
 - Fixed materialize around not working in unloaded chunks.
 - Fixed materialize around bringing mobs along when taking off.
 - Fixed crash when relogging while TARDIS is unable to land.
+- Fixed offline players not being ejected from the TARDIS when changing the desktop or deleting the TARDIS.

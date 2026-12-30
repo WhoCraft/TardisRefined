@@ -37,5 +37,15 @@ public class TardisLevelOperatorDummy extends TardisLevelOperatorImpl {
 
     }
 
+    @Override
+    public void deleteTARDIS() {
+
+    }
+
+    @Override
+    public void deleteTARDISNow() {
+
+    }
+
 
 }

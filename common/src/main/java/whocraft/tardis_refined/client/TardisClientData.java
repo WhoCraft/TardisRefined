@@ -1,12 +1,14 @@
 package whocraft.tardis_refined.client;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import whocraft.tardis_refined.common.VortexRegistry;
+import whocraft.tardis_refined.common.dimension.DimensionHandler;
 import whocraft.tardis_refined.common.soundscape.hum.HumEntry;
 import whocraft.tardis_refined.common.soundscape.hum.TardisHums;
 import whocraft.tardis_refined.common.network.messages.sync.S2CSyncTardisClientData;
@@ -15,12 +17,11 @@ import whocraft.tardis_refined.common.tardis.themes.ShellTheme;
 import whocraft.tardis_refined.constants.NbtConstants;
 import whocraft.tardis_refined.patterns.ShellPatterns;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class TardisClientData {
-    private static final List<TardisClientData> DATA = new ArrayList<>();
+    private static final TardisClientData DUMMY = new TardisClientData(Level.OVERWORLD);
+    private static final Map<ResourceKey<Level>, TardisClientData> DATA = new HashMap<>();
     public static int FOG_TICK_DELTA = 0; // This is for the fading in and out of the fog.
     static int MAX_FOG_TICK_DELTA = 2 * 20; // This is for adjusting how fast the fog will fade in and out.
     private final ResourceKey<Level> levelKey;
@@ -54,13 +55,20 @@ public class TardisClientData {
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private Optional<HumEntry> humEntry = Optional.empty();
     private SettingsHandler settingsHandler = new SettingsHandler(Optional.empty());
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+    private OptionalInt deletionTimerValue = OptionalInt.empty();
+    private long lastSyncTime = System.currentTimeMillis();
     public TardisClientData(ResourceKey<Level> resourceKey) {
         this.levelKey = resourceKey;
     }
 
     public static void add(TardisClientData tardisClientData) {
-        DATA.add(tardisClientData);
+        DATA.put(tardisClientData.levelKey, tardisClientData);
     }
+
+	public static void remove(ResourceKey<Level> level) {
+		DATA.remove(level);
+	}
 
     public ResourceLocation getVortex() {
         return vortex;
@@ -70,6 +78,10 @@ public class TardisClientData {
         this.vortex = vortex;
     }
 
+    public static TardisClientData getOrCreateInstance(ResourceKey<Level> levelResourceKey) {
+        return DATA.computeIfAbsent(levelResourceKey, TardisClientData::new);
+    }
+
     /**
      * Retrieves information about a Tardis instance.
      *
@@ -77,18 +89,11 @@ public class TardisClientData {
      * @return The TardisIntReactions instance containing information about the Tardis.
      */
     public static TardisClientData getInstance(ResourceKey<Level> levelResourceKey) {
-        for (TardisClientData data : DATA) {
-            if (data.getLevelKey().equals(levelResourceKey)) {
-                return data;
-            }
-        }
-        TardisClientData newData = new TardisClientData(levelResourceKey);
-        DATA.add(newData);
-        return newData;
+        return DATA.getOrDefault(levelResourceKey, DUMMY);
     }
 
     public static List<TardisClientData> getAllEntries() {
-        return new ArrayList<>(DATA);
+        return new ArrayList<>(DATA.values());
     }
 
     public static void clearAll() {
@@ -124,6 +129,14 @@ public class TardisClientData {
 
     public void setHumEntry(@SuppressWarnings("OptionalUsedAsFieldOrParameterType") Optional<HumEntry> humEntry) {
         this.humEntry = humEntry;
+    }
+
+    public void setDeletionTimerValue(@SuppressWarnings("OptionalUsedAsFieldOrParameterType") OptionalInt deletionTimerValue) {
+        this.deletionTimerValue = deletionTimerValue;
+    }
+
+    public OptionalInt getDeletionTimerValue() {
+        return deletionTimerValue;
     }
 
     public int getThrottleStage() {
@@ -206,6 +219,10 @@ public class TardisClientData {
         this.settingsHandler = settingsHandler;
     }
 
+    public long getLastSyncTime() {
+        return lastSyncTime;
+    }
+
     /**
      * Serializes the Tardis instance to a CompoundTag.
      *
@@ -230,6 +247,7 @@ public class TardisClientData {
         compoundTag.putString("shellPattern", shellPattern.toString());
 
         humEntry.ifPresent(hum -> compoundTag.putString(NbtConstants.TARDIS_CURRENT_HUM, hum.getIdentifier().toString()));
+        deletionTimerValue.ifPresent(timerValue -> compoundTag.putInt(NbtConstants.TARDIS_IM_DELETING_WAITING_TIME, timerValue));
 
         compoundTag.putDouble(NbtConstants.FUEL, fuel);
         compoundTag.putDouble(NbtConstants.MAXIMUM_FUEL, maximumFuel);
@@ -266,9 +284,16 @@ public class TardisClientData {
             setHumEntry(Optional.empty());
         }
 
+        if (compoundTag.contains(NbtConstants.TARDIS_IM_DELETING_WAITING_TIME, Tag.TAG_INT)) {
+            deletionTimerValue = OptionalInt.of(compoundTag.getInt(NbtConstants.TARDIS_IM_DELETING_WAITING_TIME));
+        } else {
+            deletionTimerValue = OptionalInt.empty();
+        }
+
         fuel = compoundTag.getDouble(NbtConstants.FUEL);
         maximumFuel = compoundTag.getDouble(NbtConstants.MAXIMUM_FUEL);
         settingsHandler.loadData(compoundTag);
+        lastSyncTime = System.currentTimeMillis();
     }
 
     /**
@@ -276,6 +301,7 @@ public class TardisClientData {
      * server-side, as calling it client-side may cause the game to crash.
      */
     public void sync() {
+        if (DimensionHandler.isDimensionBeingDeleted(getLevelKey())) return;
         new S2CSyncTardisClientData(getLevelKey(), serializeNBT()).sendToAll();
     }
 

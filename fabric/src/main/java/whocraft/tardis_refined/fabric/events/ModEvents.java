@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import whocraft.tardis_refined.client.*;
 import whocraft.tardis_refined.client.overlays.ExteriorViewOverlay;
 import whocraft.tardis_refined.client.overlays.GravityOverlay;
+import whocraft.tardis_refined.client.overlays.TimerOverlay;
 import whocraft.tardis_refined.client.overlays.VortexOverlay;
 import whocraft.tardis_refined.client.renderer.vortex.RenderTargetHelper;
 import whocraft.tardis_refined.command.TardisRefinedCommand;
@@ -36,7 +37,6 @@ import whocraft.tardis_refined.common.capability.player.TardisPlayerInfo;
 import whocraft.tardis_refined.common.capability.tardis.TardisLevelOperator;
 import whocraft.tardis_refined.common.dimension.DimensionHandler;
 import whocraft.tardis_refined.common.dimension.TardisTeleportData;
-import whocraft.tardis_refined.common.dimension.fabric.DimensionHandlerImpl;
 import whocraft.tardis_refined.common.util.MiscHelper;
 import whocraft.tardis_refined.common.util.RegistryHelper;
 import whocraft.tardis_refined.common.util.TardisHelper;
@@ -60,15 +60,18 @@ public class ModEvents {
 
         START_WORLD_TICK.register(world -> {
             if (world.dimensionTypeId().location() == TRDimensionTypes.TARDIS.location()) {
-                TardisLevelOperator.get(world).get().tick(world);
+                TardisLevelOperator.get(world).ifPresent(x -> x.tick(world));
             }
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 
             // Load Levels
             ServerLevel world = server.getLevel(Level.OVERWORLD);
+
             DimensionHandler.loadLevels(world);
             TRPointOfInterestTypes.registerBlockStates();
+
+            TardisHelper.handleStartupRemoval(server);
 
         });
 
@@ -83,14 +86,24 @@ public class ModEvents {
         });
 
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> TardisTeleportData.tick());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            TardisTeleportData.tick();
+            DimensionHandler.tick(server);
+        });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-            DimensionHandlerImpl.clear();
+
+            DimensionHandler.onServerStopping(server);
 
             if (ModCompatChecker.immersivePortals()) {
                 ImmersivePortals.onServerStopping(server);
             }
+
+
+        });
+
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            DimensionHandler.onServerStopped(server);
         });
 
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
@@ -157,6 +170,7 @@ public class ModEvents {
         HudRenderCallback.EVENT.register((matrixStack, tickDelta) -> VortexOverlay.renderOverlay(guiGraphics.get()));
         HudRenderCallback.EVENT.register((matrixStack, tickDelta) -> ExteriorViewOverlay.renderOverlay(guiGraphics.get()));
         HudRenderCallback.EVENT.register((matrixStack, tickDelta) -> GravityOverlay.renderOverlay(guiGraphics.get()));
+        HudRenderCallback.EVENT.register((matrixStack, tickDelta) -> TimerOverlay.renderOverlay(guiGraphics.get()));
     }
 
 
